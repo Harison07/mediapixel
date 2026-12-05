@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Media Pixel — Gestion de stock</title>
+  <meta name="theme-color" content="#e8531b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Media Pixel">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="styles.css" rel="stylesheet">
+</head>
+<body>
+  <section id="loginScreen" class="auth-wrap">
+    <div class="auth-card mx-auto">
+      <div class="text-center mb-4">
+        <img class="js-logo auth-logo" alt="Media Pixel imprimerie">
+        <h2 class="h5 mb-1">Bienvenue</h2>
+        <h7 class="text-muted mb-0">Media Pixel - Andaboly Toliara</h7>
+      </div>
+      <form id="loginForm">
+        <label class="form-label" for="loginUsername">Identifiant</label>
+        <input id="loginUsername" class="form-control mb-3" autocomplete="username" required>
+        <label class="form-label" for="loginPassword">Mot de passe</label>
+        <input id="loginPassword" type="password" class="form-control mb-3" autocomplete="current-password" required>
+        <div id="loginOfflineNote" class="alert alert-secondary login-offline-note d-none">
+          <i class="bi bi-wifi-off me-1"></i>Vous êtes hors ligne. Seuls les comptes déjà utilisés sur cet appareil peuvent se connecter ; vos opérations seront envoyées au retour d’Internet.
+        </div>
+        <div id="loginError" class="alert alert-danger d-none"></div>
+        <button id="loginBtn" class="btn btn-primary w-100" type="submit" data-busy-label="Connexion…">Se connecter</button>
+      </form>
+      <button type="button" class="btn btn-outline-secondary w-100 mt-3 js-install d-none"><i class="bi bi-download me-1"></i>Installer l’application</button>
+      <p class="small text-muted text-center mt-3 mb-0 js-ios-hint d-none">Pour installer sur iPhone : touchez <i class="bi bi-box-arrow-up"></i> <strong>Partager</strong>, puis <strong>Sur l’écran d’accueil</strong>.</p>
+    </div>
+  </section>
+
+  <section id="changePasswordScreen" class="auth-wrap d-none">
+    <div class="auth-card mx-auto">
+      <div class="text-center mb-3"><img class="js-logo auth-logo" alt="Media Pixel imprimerie"></div>
+      <h2 class="h5">Changer le mot de passe</h2>
+      <p class="text-muted">Pour protéger votre compte, choisissez un nouveau mot de passe d’au moins 8 caractères.</p>
+      <form id="changePasswordForm">
+        <label class="form-label">Mot de passe actuel</label>
+        <input id="currentPassword" type="password" class="form-control mb-3" autocomplete="current-password" required>
+        <label class="form-label">Nouveau mot de passe</label>
+        <input id="newPassword" type="password" class="form-control mb-3" minlength="8" autocomplete="new-password" required>
+        <label class="form-label">Confirmer le nouveau mot de passe</label>
+        <input id="confirmPassword" type="password" class="form-control mb-3" minlength="8" autocomplete="new-password" required>
+        <div id="passwordError" class="alert alert-danger d-none"></div>
+        <button class="btn btn-primary w-100" data-busy-label="Enregistrement…">Enregistrer le nouveau mot de passe</button>
+      </form>
+    </div>
+  </section>
+
+  <div id="appShell" class="d-none">
+   <div class="shell">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <img class="js-logo" alt="Media Pixel imprimerie">
+      </div>
+      <div class="sidebar-label">Menu</div>
+      <ul class="nav nav-pills flex-column app-tabs" id="mainTabs">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#dashPane"><i class="bi bi-graph-up-arrow"></i><span>Tableau de bord</span></button></li>        
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#invoicePane"><i class="bi bi-receipt"></i><span>Facturation</span></button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#clientPane"><i class="bi bi-person-vcard"></i><span>Clients abonnés</span></button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#movementPane"><i class="bi bi-arrow-left-right"></i><span>Mouvements</span></button></li> 
+        <li class="nav-item admin-only"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#productPane"><i class="bi bi-tags"></i><span>Produits</span></button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#stockPane"><i class="bi bi-box-seam"></i><span>Stock</span></button></li>
+        <li class="nav-item admin-only"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#userPane"><i class="bi bi-people"></i><span>Utilisateurs</span></button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#chatPane"><i class="bi bi-chat-dots"></i><span>Chat</span><span id="chatBadge" class="badge rounded-pill text-bg-danger ms-auto d-none">0</span></button></li>
+      </ul>
+      <div class="sidebar-user">
+        <div class="avatar"><i class="bi bi-person"></i></div>
+        <div class="user-info">
+          <div id="userName">Non connecté</div>
+          <span id="userRole" class="badge badge-soft"></span>
+        </div>
+        <button id="logoutBtn" class="btn btn-sm btn-outline-secondary d-none" title="Déconnexion" aria-label="Déconnexion"><i class="bi bi-box-arrow-right"></i></button>
+      </div>
+    </aside>
+
+    <main class="content">
+      <header class="topbar">
+        <h1 id="pageTitle" class="page-title">Stock</h1>
+        <div class="page-sub">Media Pixel imprimerie · Gestion de stock</div>
+      </header>
+      <div class="content-inner">
+      <div id="alertArea"></div>
+      <div id="loading" class="text-center py-5">
+        <div class="spinner-border text-primary"></div>
+        <p class="mt-2">Chargement de l'application…</p>
+      </div>
+
+      <div id="app" class="d-none">
+        <div class="row g-3 mb-3">
+          <div class="col-6 col-xl-3">
+            <div class="stat-card with-icon">
+              <div class="stat-icon ic-orange"><i class="bi bi-tags"></i></div>
+              <div>
+                <div class="stat-label">Références actives</div>
+                <div id="statProducts" class="stat-value">0</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="stat-card with-icon">
+              <div class="stat-icon ic-sky"><i class="bi bi-boxes"></i></div>
+              <div>
+                <div class="stat-label">Unités en stock</div>
+                <div id="statStock" class="stat-value">0</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="stat-card with-icon">
+              <div class="stat-icon ic-navy"><i class="bi bi-receipt"></i></div>
+              <div>
+                <div class="stat-label">Factures enregistrées</div>
+                <div id="statInvoices" class="stat-value">0</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="stat-card with-icon">
+              <div class="stat-icon ic-red"><i class="bi bi-exclamation-triangle"></i></div>
+              <div>
+                <div class="stat-label">Alertes stock ≤ 5</div>
+                <div id="statLow" class="stat-value text-danger">0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="tab-content">
+          <section class="tab-pane fade" id="stockPane">
+            <div class="panel">
+              <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">État du stock</h5>
+                <input id="stockSearch" class="form-control search-box" placeholder="Rechercher modèle, couleur, taille…">
+              </div>
+              <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                  <thead>
+                    <tr>
+                      <th>Catégorie</th><th>Modèle</th><th>Couleur</th><th>Taille</th><th>Prix</th>
+                      <th>Stock initial</th><th>Stock actuel</th><th>État</th>
+                    </tr>
+                  </thead>
+                  <tbody id="stockTable"></tbody>
+                </table>
+              </div>
+              <div id="stockPager" class="pager"></div>
+            </div>
+          </section>
+
+          <section class="tab-pane fade" id="invoicePane">
+            <div class="panel">
+              <div class="mb-3">
+                <h5 id="invoiceListTitle" class="mb-2">Historique des factures</h5>
+                <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center">
+                  <button type="button" class="btn btn-primary" onclick="openInvoiceModal()"><i class="bi bi-plus-lg me-1"></i>Nouvelle facture</button>
+                  <div class="search-row">
+                    <input id="invoiceSearch" class="form-control search-box" placeholder="Rechercher par numéro, client, date, montant ou statut…">
+                    <button type="button" class="btn btn-outline-danger btn-with-input" onclick="openExpenseModal()"><i class="bi bi-cash-coin me-1"></i>Dépense</button>
+                  </div>
+                </div>
+              </div>
+              <div class="btn-group mb-3" role="group" aria-label="Affichage des documents">
+                <input type="radio" class="btn-check" name="invoiceView" id="viewInvoices" autocomplete="off" checked>
+                <label class="btn btn-outline-primary" for="viewInvoices">Factures</label>
+                <input type="radio" class="btn-check" name="invoiceView" id="viewProformas" autocomplete="off">
+                <label class="btn btn-outline-primary" for="viewProformas">Proformas <span id="proformaCount" class="badge text-bg-secondary ms-1">0</span></label>
+              </div>
+
+              <div id="invoiceListBox">
+              <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                  <thead>
+                    <tr><th>N° facture</th><th>Date</th><th>Client</th><th>Total</th><th>Reste</th><th>Statut</th><th></th></tr>
+                  </thead>
+                  <tbody id="invoiceTable"></tbody>
+                </table>
+              </div>
+              <div class="small text-muted mt-2">
+                <strong>BC</strong> = Bon de commande · <strong>BL</strong> = Bon de livraison · <strong>FP</strong> = Facture provisoire
+              </div>
+              <div id="invoicePager" class="pager"></div>
+              </div>
+
+              <div id="proformaListBox" class="d-none">
+                <div class="table-responsive">
+                  <table class="table table-sm align-middle">
+                    <thead>
+                      <tr><th>Date</th><th>Client</th><th>Téléphone</th><th>Total</th><th>Responsable</th><th></th></tr>
+                    </thead>
+                    <tbody id="proformaTable"></tbody>
+                  </table>
+                </div>
+                <div class="small text-muted mt-2">
+                  Une proforma ne touche ni le stock ni les encaissements. « Valider » la transforme en facture ordinaire.
+                </div>
+                <div id="proformaPager" class="pager"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="tab-pane fade" id="clientPane">
+            <div class="panel">
+              <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Clients abonnés</h5>
+                <div class="search-row">
+                  <input id="clientSearch" class="form-control search-box" placeholder="🔍 Rechercher nom, téléphone, adresse…">
+                  <button type="button" class="btn btn-primary btn-with-input admin-only" onclick="openClientModal()"><i class="bi bi-person-plus me-1"></i><span class="btn-label">Ajouter un client</span></button>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                  <thead><tr><th>Nom</th><th>Téléphone</th><th>Adresse</th><th>Reste dû</th><th>Actions</th></tr></thead>
+                  <tbody id="clientTable"></tbody>
+                </table>
+              </div>
+              <div class="small text-muted mt-2">
+                Les factures d'un client abonné restent ici tant qu'elles ne sont pas soldées ; une fois réglées en totalité, elles passent dans la liste des factures de « Facturation ».
+              </div>
+              <div id="clientPager" class="pager"></div>
+            </div>
+          </section>
+
+          <section class="tab-pane fade" id="movementPane">
+            <div class="panel">
+              <div class="mb-3">
+                <h5 class="mb-2">Derniers mouvements</h5>
+                <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center">
+                  <div class="d-flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-primary admin-only" onclick="openEntryModal()"><i class="bi bi-box-arrow-in-down me-1"></i>Entrée de stock</button>
+                    <button type="button" class="btn btn-outline-primary" onclick="openExitModal()"><i class="bi bi-box-arrow-up me-1"></i>Sortie de stock</button>
+                  </div>
+                  <input id="movementSearch" class="form-control search-box" placeholder="🔍 Rechercher type, produit, motif, utilisateur, référence…">
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                  <thead>
+                    <tr><th>Date</th><th>Type</th><th>Produit</th><th>Qté</th><th>Motif</th><th>Utilisateur</th><th>Référence</th></tr>
+                  </thead>
+                  <tbody id="movementTable"></tbody>
+                </table>
+              </div>
+              <div id="movementPager" class="pager"></div>
+            </div>
+          </section>
+
+          <section class="tab-pane fade show active" id="dashPane">
+            <div class="panel mb-3 admin-only">
+              <div class="row g-2 align-items-end">
+                <div class="col-6 col-md-3 col-xl-2">
+                  <label class="form-label small mb-1" for="dashFrom">Du</label>
+                  <input id="dashFrom" type="date" class="form-control">
+                </div>
+                <div class="col-6 col-md-3 col-xl-2">
+                  <label class="form-label small mb-1" for="dashTo">Au</label>
+                  <input id="dashTo" type="date" class="form-control">
+                </div>
+                <div class="col-12 col-md-6 col-xl-8 d-flex flex-wrap gap-2">
+                  <button id="dashApply" type="button" class="btn btn-primary me-3">Afficher</button>
+                  <button type="button" class="btn btn-outline-primary" data-preset="today">Aujourd'hui</button>
+                  <button type="button" class="btn btn-outline-primary" data-preset="7">7 jours</button>
+                  <button type="button" class="btn btn-outline-primary" data-preset="30">30 jours</button>
+                  <button type="button" class="btn btn-outline-primary" data-preset="month">Ce mois</button>
+                  <span id="dashLoading" class="spinner-border spinner-border-sm text-primary align-self-center d-none"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-6 col-xl-3"><div class="stat-card">
+                <div class="stat-label">Encaissé aujourd'hui</div>
+                <div id="dashToday" class="stat-value">0 Ar</div>
+                <div id="dashTodayModes" class="small text-muted"></div>
+              </div></div>
+              <div class="col-6 col-xl-3"><div class="stat-card">
+                <div class="stat-label">Dépenses aujourd'hui</div>
+                <div id="dashExpToday" class="stat-value text-danger">0 Ar</div>
+                <div class="small text-muted">déduites de l'encaissé du jour</div>
+              </div></div>
+              <div class="col-6 col-xl-3 admin-only"><div class="stat-card">
+                <div class="stat-label">Encaissé sur la période</div>
+                <div id="dashSum" class="stat-value">0 Ar</div>
+                <div id="dashSumSub" class="small text-muted"></div>
+              </div></div>
+              <div class="col-6 col-xl-3 admin-only"><div class="stat-card">
+                <div class="stat-label">Dépenses sur la période</div>
+                <div id="dashExpSum" class="stat-value text-danger">0 Ar</div>
+              </div></div>
+              <div class="col-6 col-xl-3 admin-only"><div class="stat-card">
+                <div class="stat-label">Moyenne par jour</div>
+                <div id="dashAvg" class="stat-value">0 Ar</div>
+              </div></div>
+              <div class="col-6 col-xl-3 admin-only"><div class="stat-card">
+                <div class="stat-label">Meilleur jour</div>
+                <div id="dashBest" class="stat-value">—</div>
+                <div id="dashBestSub" class="small text-muted"></div>
+              </div></div>
+              <div class="col-6 col-xl-3"><div class="stat-card">
+                <div class="stat-label">Reste à encaisser <span class="d-none d-md-inline">(factures en cours)</span></div>
+                <div id="dashOutstanding" class="stat-value">0 Ar</div>
+              </div></div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div id="dashEarnCol" class="col-12 col-xl-8">
+                <div class="sb-card h-100">
+                  <div class="sb-card-head">
+                    <h5>Recette journalière <span class="sb-sub">(encaissé par jour)</span></h5>
+                    <div class="dropdown admin-only">
+                  <button class="sb-dots" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Choisir la période"><i class="bi bi-three-dots-vertical"></i></button>
+                  <div class="dropdown-menu dropdown-menu-end shadow">
+                    <div class="dropdown-header">Période</div>
+                    <button type="button" class="dropdown-item" data-preset="today">Aujourd'hui</button>
+                    <button type="button" class="dropdown-item" data-preset="7">7 jours</button>
+                    <button type="button" class="dropdown-item" data-preset="30">30 jours</button>
+                    <button type="button" class="dropdown-item" data-preset="month">Ce mois</button>
+                  </div>
+                </div>
+                  </div>
+                  <div class="sb-card-body">
+                    <div class="sb-chart-area">
+                      <canvas id="dashLineChart"></canvas>
+                      <div id="dashLineEmpty" class="sb-empty d-none">Aucun paiement encaissé sur cette période.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12 col-xl-4 admin-only">
+                <div class="sb-card h-100">
+                  <div class="sb-card-head">
+                    <h5>Recettes par mode de paiement <span class="sb-sub">(période affichée)</span></h5>
+                    <div class="dropdown admin-only">
+                  <button class="sb-dots" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Choisir la période"><i class="bi bi-three-dots-vertical"></i></button>
+                  <div class="dropdown-menu dropdown-menu-end shadow">
+                    <div class="dropdown-header">Période</div>
+                    <button type="button" class="dropdown-item" data-preset="today">Aujourd'hui</button>
+                    <button type="button" class="dropdown-item" data-preset="7">7 jours</button>
+                    <button type="button" class="dropdown-item" data-preset="30">30 jours</button>
+                    <button type="button" class="dropdown-item" data-preset="month">Ce mois</button>
+                  </div>
+                </div>
+                  </div>
+                  <div class="sb-card-body">
+                    <div class="sb-chart-pie">
+                      <canvas id="dashDonut"></canvas>
+                      <div id="dashDonutEmpty" class="sb-empty d-none">Aucun paiement encaissé sur cette période.</div>
+                    </div>
+                    <div id="dashModes" class="mt-4 text-center small"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel mb-3">
+              <h5>Historique des dépenses <span class="small fw-normal text-muted">(période affichée)</span></h5>
+              <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                  <thead>
+                    <tr><th>Date</th><th>Heure</th><th>Motif</th><th class="text-end">Montant</th><th>Responsable</th></tr>
+                  </thead>
+                  <tbody id="expenseTable"></tbody>
+                  <tfoot id="expenseFoot"></tfoot>
+                </table>
+              </div>
+              <div id="expensePager" class="pager"></div>
+            </div>
+
+            <div class="panel">
+              <h5>Détail journalier <span class="small fw-normal text-muted">(paiements encaissés — factures validées et provisoires ; factures annulées exclues)</span></h5>
+              <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                  <thead>
+                    <tr><th>Date</th><th class="text-end">Factures</th><th class="text-end">Total facturé</th><th class="text-end">Encaissé</th><th class="text-end">Reste à payer</th><th></th></tr>
+                  </thead>
+                  <tbody id="dashTable"></tbody>
+                  <tfoot id="dashFoot"></tfoot>
+                </table>
+              </div>
+              <div id="dashPager" class="pager"></div>
+              <div id="dashNote" class="small text-muted mt-2"></div>
+            </div>
+          </section>
+
+          <section class="tab-pane fade admin-only" id="productPane">
+            <div class="panel">
+              <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Catalogue produits</h5>
+                <div class="search-row">
+                  <input id="productSearch" class="form-control search-box" placeholder="🔍 Rechercher catégorie, modèle, couleur, taille…">
+                  <button type="button" class="btn btn-primary btn-with-input" onclick="openProductModal()"><i class="bi bi-plus-lg me-1"></i><span class="btn-label">Ajouter un produit</span></button>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                  <thead>
+                    <tr><th>Catégorie</th><th>Modèle</th><th>Couleur</th><th>Taille</th><th>Prix</th><th>Stock</th><th>Actif</th><th>Actions</th></tr>
+                  </thead>
+                  <tbody id="productTable"></tbody>
+                </table>
+              </div>
+              <div id="productPager" class="pager"></div>
+            </div>
+
+            <div class="panel mt-3">
+              <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+                <div>
+                  <h5 class="mb-0">Travaux d'impression</h5>
+                  <div class="small text-muted">Sans stock : tarif au m² ou par format, calculé à la facturation.</div>
+                </div>
+                <button type="button" class="btn btn-primary" onclick="openServiceModal()"><i class="bi bi-plus-lg me-1"></i>Ajouter un travail</button>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                  <thead>
+                    <tr><th>Travail</th><th>Tarification</th><th>Largeur max.</th><th>Prix</th><th>Actif</th><th>Actions</th></tr>
+                  </thead>
+                  <tbody id="serviceTable"></tbody>
+                </table>
+              </div>
+              <div id="servicePager" class="pager"></div>
+            </div>
+          </section>
+
+          <section class="tab-pane fade" id="chatPane">
+            <div id="chatShell" class="chat-shell">
+              <aside class="chat-side">
+                <div class="chat-side-head">Discussions</div>
+                <div id="chatList" class="chat-list"></div>
+              </aside>
+
+              <div class="chat-main">
+                <div class="chat-head">
+                  <button type="button" id="chatBack" class="btn btn-sm btn-light d-lg-none" aria-label="Retour aux discussions"><i class="bi bi-arrow-left"></i></button>
+                  <div id="chatHeadAvatar" class="chat-avatar"></div>
+                  <div class="min-w-0">
+                    <div id="chatTitle" class="fw-semibold text-truncate">Discussion générale</div>
+                    <div id="chatSub" class="small text-muted text-truncate"></div>
+                  </div>
+                </div>
+
+                <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
+
+                <div id="chatMsgMenu" class="chat-menu d-none" role="menu">
+                  <button type="button" data-del="me" role="menuitem"><i class="bi bi-trash3 me-2"></i>Supprimer pour moi</button>
+                  <button type="button" id="chatMenuAll" data-del="all" role="menuitem"><i class="bi bi-trash3-fill me-2"></i>Supprimer pour tous</button>
+                </div>
+
+                <div id="chatFileChip" class="chat-file-chip d-none"></div>
+
+                <div class="chat-compose">
+                  <input type="file" id="chatFile" class="d-none">
+                  <button type="button" id="chatAttach" class="btn btn-light chat-icon-btn" title="Joindre un fichier (15 Mo maximum)" aria-label="Joindre un fichier"><i class="bi bi-paperclip"></i></button>
+                  <textarea id="chatInput" class="form-control" rows="1" maxlength="2000" placeholder="Écrire un message…"></textarea>
+                  <button type="button" id="chatSend" class="btn btn-primary chat-icon-btn" title="Envoyer" aria-label="Envoyer"><i class="bi bi-send-fill"></i></button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="tab-pane fade admin-only" id="userPane">
+            <div class="panel">
+              <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Gestion des utilisateurs</h5>
+                <button type="button" class="btn btn-primary" onclick="openUserModal()"><i class="bi bi-person-plus me-1"></i>Ajouter un utilisateur</button>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                  <thead><tr><th>Identifiant</th><th>Nom</th><th>Rôle</th><th>Actif</th><th>Connexion</th><th>Dernière connexion</th><th>Temps de connexion</th><th>Actions</th></tr></thead>
+                  <tbody id="userTable"></tbody>
+                </table>
+              </div>
+              <div class="small text-muted mt-2">
+                <span class="dot dot-on me-1"></span>Point vert : simple utilisateur actuellement connecté.
+              </div>
+              <div id="userPager" class="pager"></div>
+            </div>
+          </section>
+        </div>
+      </div>
+      </div>
+    </main>
+   </div>
+  </div>
+
+  <!-- ===== Fenêtres modales (tous les formulaires) ===== -->
+  <div class="modal fade" id="invoiceModal" tabindex="-1" aria-labelledby="invoiceModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="invoiceModalTitle">Nouvelle facture</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        </div>
+        <div class="modal-body">
+          <form id="invoiceForm">
+            <div class="row g-3">
+              <div class="col-12 col-lg-6">
+                <label class="form-label">Nom du client *</label>
+                <input id="client" class="form-control mb-2" required>
+
+                <label class="form-label">Téléphone</label>
+                <input id="phone" class="form-control mb-2" inputmode="tel">
+
+                <div id="refBcGroup" class="d-flex align-items-center gap-2 mb-2">
+                  <div id="refBcField" class="refbc-field is-off flex-grow-1">
+                    <b class="refbc-prefix">Ref BC :&nbsp;</b>
+                    <input id="refBc" maxlength="200" autocomplete="off" disabled aria-label="Référence du bon de commande">
+                  </div>
+                  <div class="form-check form-switch m-0 flex-shrink-0" title="Afficher cette référence sur la facture">
+                    <input class="form-check-input" type="checkbox" role="switch" id="refBcOn">
+                    <label class="form-check-label small" for="refBcOn">Sur la facture</label>
+                  </div>
+                </div>
+                <div id="invoiceClientNote" class="alert alert-info py-2 small d-none mb-2"><i class="bi bi-person-vcard me-1"></i>Client abonné : nom et téléphone verrouillés. La facture est validée même sans avance ; elle reste dans « Clients abonnés » jusqu'à son règlement complet.</div>
+
+                <div class="btn-group w-100 mb-3" role="group" aria-label="Type d'article">
+                  <input type="radio" class="btn-check" name="itemType" id="itemTypeStock" value="STOCK" autocomplete="off" checked>
+                  <label class="btn btn-outline-primary" for="itemTypeStock"><i class="bi bi-box-seam me-1"></i>Article en stock</label>
+                  <input type="radio" class="btn-check" name="itemType" id="itemTypePrint" value="PRINT" autocomplete="off">
+                  <label class="btn btn-outline-primary" for="itemTypePrint"><i class="bi bi-printer me-1"></i>Travail d'impression</label>
+                </div>
+
+                <div id="stockItemBlock">
+                <label class="form-label">Article *</label>
+                <input id="invoiceProductSearch" class="form-control mb-1" placeholder="🔍 Rechercher un article (modèle, couleur, taille…)" autocomplete="off">
+                <select id="invoiceProduct" class="form-select mb-1"></select>
+                <div id="invoiceStockHint" class="small mb-2"></div>
+                <div id="invoiceColorGroup" class="mb-2 d-none">
+                  <label class="form-label d-block">Couleur *</label>
+                  <div id="invoiceColorOptions"></div>
+                </div>
+
+                <div class="row g-2">
+                  <div class="col-5">
+                    <label class="form-label">Quantité</label>
+                    <input id="invoiceQty" type="number" min="1" value="1" class="form-control">
+                  </div>
+                  <div class="col-7 d-flex align-items-end">
+                    <button class="btn btn-outline-primary w-100" type="button" id="addInvoiceItem">Ajouter l'article</button>
+                  </div>
+                </div>
+                </div>
+
+                <div id="printItemBlock" class="d-none">
+                  <label class="form-label">Travail d'impression *</label>
+                  <select id="printService" class="form-select mb-2"></select>
+
+                  <div id="printSurfaceGroup" class="row g-2 mb-2">
+                    <div class="col-6">
+                      <label class="form-label">Largeur (mm)</label>
+                      <input id="printWidth" type="number" min="1" step="1" inputmode="numeric" class="form-control">
+                    </div>
+                    <div class="col-6">
+                      <label class="form-label">Longueur (mm)</label>
+                      <input id="printHeight" type="number" min="1" step="1" inputmode="numeric" class="form-control">
+                    </div>
+                  </div>
+
+                  <div id="printLengthGroup" class="d-none mb-2">
+                    <label class="form-label">Longueur (m)</label>
+                    <input id="printLength" type="number" min="0.01" step="0.01" inputmode="decimal" class="form-control" placeholder="Ex. 1,5">
+                  </div>
+
+                  <div id="printOptionGroup" class="d-none mb-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="printOptionToggle">
+                      <i class="bi bi-plus-circle me-1"></i><span id="printOptionToggleText">Autre option</span>
+                    </button>
+                    <div id="printOptionPanel" class="d-none border rounded p-2 mt-2">
+                      <label class="form-label">Option</label>
+                      <select id="printOption" class="form-select mb-2"></select>
+                      <div id="printCustomGroup" class="d-none">
+                        <label class="form-label">Dimension *</label>
+                        <input id="printCustomLabel" class="form-control mb-2" maxlength="60" placeholder="Ex. 40 × 60 cm" autocomplete="off">
+                        <label class="form-label">Prix unitaire (Ar) *</label>
+                        <input id="printCustomPrice" type="number" min="1" step="1" inputmode="numeric" class="form-control">
+                        <div class="form-text">Le prix est obligatoire pour une dimension libre.</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div id="printFreeGroup" class="d-none mb-2">
+                    <label class="form-label" for="printFreePrice">Prix (Ar) *</label>
+                    <input id="printFreePrice" type="number" min="1" step="1" inputmode="numeric" class="form-control" placeholder="Saisissez le prix">
+                  </div>
+
+                  <div id="printFormatGroup" class="d-none mb-2">
+                    <label class="form-label">Format</label>
+                    <select id="printFormat" class="form-select"></select>
+                    <button type="button" class="btn btn-sm btn-outline-secondary mt-2" id="printOtherToggle">
+                      <i class="bi bi-plus-circle me-1"></i><span id="printOtherToggleText">Autre</span>
+                    </button>
+                    <div id="printOtherPanel" class="d-none border rounded p-2 mt-2">
+                      <div class="row g-2">
+                        <div class="col-6">
+                          <label class="form-label">Longueur (cm) *</label>
+                          <input id="printOtherLength" type="number" min="0.1" max="1000" step="0.1" inputmode="decimal" class="form-control">
+                        </div>
+                        <div class="col-6">
+                          <label class="form-label">Largeur (cm) *</label>
+                          <input id="printOtherWidth" type="number" min="0.1" max="1000" step="0.1" inputmode="decimal" class="form-control">
+                        </div>
+                        <div class="col-12">
+                          <label class="form-label">Prix unitaire (Ar) *</label>
+                          <input id="printOtherPrice" type="number" min="1" step="1" inputmode="numeric" class="form-control">
+                          <div class="form-text">Le prix est obligatoire pour un format personnalisé.</div>
+                        </div>
+                      </div>
+                    </div>
+                    <div id="printPaperGroup" class="d-none mt-2">
+                      <label class="form-label">Papier</label>
+                      <select id="printPaper" class="form-select"></select>
+                    </div>
+                  </div>
+
+                  <div id="printMaxHint" class="form-text mt-0 mb-2"></div>
+
+                  <div class="row g-2">
+                    <div class="col-5">
+                      <label class="form-label">Quantité</label>
+                      <input id="printQty" type="number" min="1" value="1" class="form-control">
+                    </div>
+                    <div class="col-7 d-flex align-items-end">
+                      <button class="btn btn-outline-primary w-100" type="button" id="addPrintItem">Ajouter le travail</button>
+                    </div>
+                  </div>
+                  <div id="printPreview" class="small mt-2"></div>
+                </div>
+
+                <label class="form-label mt-3">Notes</label>
+                <textarea id="invoiceNotes" class="form-control" rows="2"></textarea>
+              </div>
+
+              <div class="col-12 col-lg-6">
+                <div id="invoiceCart" class="mb-3"></div>
+                <div id="invoiceOrderNotice" class="alert alert-warning small d-none" role="alert"></div>
+
+                <div id="invoiceAdvanceBox">
+                <label class="form-label">Avance versée (Ar)</label>
+                <input id="invoiceAdvance" type="number" min="0" step="1" value="0" class="form-control mb-1">
+                <div id="invoiceAdvanceMin" class="form-text mb-2"></div>
+                <label class="form-label">Mode de paiement de l'avance</label>
+                <select id="invoicePayMode" class="form-select mb-1"></select>
+                <div id="invoicePayModeHint" class="form-text mb-2"></div>
+                <div class="form-check mb-3">
+                  <input class="form-check-input" type="checkbox" id="payAllCheck">
+                  <label class="form-check-label" for="payAllCheck">Tout payé (avance = total, reste à payer = 0 Ar)</label>
+                </div>
+                </div>
+
+                <div class="border rounded p-3">
+                  <div class="d-flex justify-content-between">
+                    <span>Total</span><strong id="invoiceTotal">0 Ar</strong>
+                  </div>
+                  <div class="mt-2">
+                    <small>Montant en lettres :</small>
+                    <div id="invoiceTotalWords">Zéro ariary</div>
+                  </div>
+                  <div class="d-flex justify-content-between mt-2 pay-row">
+                    <span>Avance</span><strong id="invoiceAdvanceDisplay">0 Ar</strong>
+                  </div>
+                  <div class="d-flex justify-content-between pay-row">
+                    <span>Reste à payer</span><strong id="invoiceRemaining">0 Ar</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="proformaBtn" class="btn btn-outline-secondary me-auto" data-busy-label="Enregistrement…"><i class="bi bi-file-earmark-text me-1"></i>Proforma</button>
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
+          <button type="submit" id="invoiceSubmitBtn" form="invoiceForm" class="btn btn-primary" data-busy-label="Enregistrement de la facture…">Créer la facture et déduire le stock</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="entryModal" tabindex="-1" aria-labelledby="entryModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="entryModalTitle">Entrée de stock</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        </div>
+        <div class="modal-body">
+          <form id="entryForm">
+            <label class="form-label">Produit</label>
+            <input id="entryProductSearch" class="form-control mb-1" placeholder="🔍 Rechercher un produit…" autocomplete="off">
+            <select id="entryProduct" class="form-select mb-1" required></select>
+            <div id="entryStockHint" class="small mb-2"></div>
+            <label class="form-label">Quantité</label>
+            <input id="entryQty" type="number" min="1" class="form-control mb-2" required>
+            <label class="form-label">Motif / fournisseur</label>
+            <input id="entryReason" class="form-control">
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
+          <button type="submit" form="entryForm" class="btn btn-primary" data-busy-label="Enregistrement…">Enregistrer l'entrée</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="exitModal" tabindex="-1" aria-labelledby="exitModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="exitModalTitle">Sortie de stock</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        </div>
+        <div class="modal-body">
+          <form id="exitForm">
+            <label class="form-label">Produit</label>
+            <input id="exitProductSearch" class="form-control mb-1" placeholder="🔍 Rechercher un produit…" autocomplete="off">
+            <select id="exitProduct" class="form-select mb-1" required></select>
+            <div id="exitStockHint" class="small mb-2"></div>
+            <label class="form-label">Quantité</label>
+            <input id="exitQty" type="number" min="1" class="form-control mb-2" required>
+            <label class="form-label">Motif</label>
+            <input id="exitReason" class="form-control" placeholder="Vente, perte, usage interne…">
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
+          <button type="submit" form="exitForm" class="btn btn-primary" data-busy-label="Enregistrement…">Enregistrer la sortie</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="productModal" tabindex="-1" aria-labelledby="productFormTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="productFormTitle">Ajouter un produit</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        </div>
+        <div class="modal-body">
+          <form id="productForm">
+            <input id="productId" type="hidden">
+            <label class="form-label">Catégorie *</label>
+            <select id="productCategory" class="form-select mb-2" required></select>
+            <label class="form-label">Modèle *</label>
+            <input id="productModel" class="form-control mb-2" required placeholder="Ex. T-shirt classique, Tasse blanche, Cachet automatique, Roll-up 80x200">
+            <div id="productColorGroup">
+              <label id="productColorLabel" class="form-label">Couleur *</label>
+              <input id="productColor" class="form-control mb-2" required placeholder="Ex. Noir">
+            </div>
+            <div id="productSizeGroup">
+              <label class="form-label">Taille *</label>
+              <select id="productSize" class="form-select mb-2" required></select>
+            </div>
+            <div id="productSizeTextGroup" class="d-none">
+              <label id="productSizeTextLabel" class="form-label">Mesure *</label>
+              <input id="productSizeText" class="form-control mb-2" placeholder="Ex. 38 × 14 mm">
+            </div>
+            <label class="form-label">Prix unitaire (Ar) *</label>
+            <input id="productPrice" type="number" min="0" step="1" class="form-control mb-2" required>
+            <label class="form-label">Stock initial *</label>
+            <input id="productInitial" type="number" min="0" step="1" value="0" class="form-control" required>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button id="cancelEdit" type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
+          <button type="submit" form="productForm" class="btn btn-primary" data-busy-label="Enregistrement…">Enregistrer le produit</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="serviceModal" tabindex="-1" aria-labelledby="serviceFormTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="serviceFormTitle">Ajouter un travail d'impression</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        </div>
+        <div class="modal-body">
+          <form id="serviceForm">
+            <input id="serviceId" type="hidden">
+            <label class="form-label">Nom *</label>
+            <input id="serviceName" class="form-control mb-2" required placeholder="Ex. Bâche, Autocollant vinyle">
+            <label class="form-label">Tarification *</label>
+            <select id="serviceMode" class="form-select mb-2">
+              <option value="SURFACE">Au m² (largeur × longueur)</option>
+              <option value="FORMAT">Par format (A3, A4…)</option>
+              <option value="METRE">Au mètre linéaire (Impression DTF…)</option>
+              <option value="UNITE">À la pièce (pose, œillet…)</option>
+              <option value="LIBRE">Prix libre (saisi à la facturation)</option>
+            </select>
+            <div id="serviceSurfaceGroup">
+              <div id="serviceMaxWidthGroup">
+                <label class="form-label">Largeur maximale (mm) *</label>
+                <input id="serviceMaxWidth" type="number" min="1" step="1" value="1500" class="form-control mb-2">
+              </div>
+              <label id="servicePriceLabel" class="form-label">Prix au m² (Ar) *</label>
+              <input id="servicePriceM2" type="number" min="0" step="1" class="form-control mb-2">
+            </div>
+            <div id="serviceFormatGroup" class="d-none">
+              <label id="serviceFormatsLabel" class="form-label">Formats et prix (Ar) *</label>
+              <input id="serviceFormats" class="form-control mb-1" placeholder="A3:2500; A4:1000">
+              <div class="form-text mb-2">Séparez les formats par un point-virgule : nom:prix</div>
+            </div>
+            <div id="servicePaperGroup" class="d-none">
+              <label class="form-label" for="servicePapers">Papiers disponibles</label>
+              <textarea id="servicePapers" class="form-control mb-1" rows="2" maxlength="900" placeholder="Couché 135g; Offset 80g; Autocollant"></textarea>
+              <div class="form-text mb-2">Séparez les papiers par un point-virgule. Ils seront proposés à la facturation.</div>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="serviceActive" checked>
+              <label class="form-check-label" for="serviceActive">Service actif</label>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
+          <button type="submit" form="serviceForm" class="btn btn-primary" data-busy-label="Enregistrement…">Enregistrer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="userModal" tabindex="-1" aria-labelledby="userFormTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="userFormTitle">Ajouter un utilisateur</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        </div>
+        <div class="modal-body">
+          <form id="userForm">
+            <label class="form-label">Identifiant *</label>
+            <input id="userUsername" class="form-control mb-2" placeholder="Ex. jean.01" required>
+            <label class="form-label">Nom complet *</label>
+            <input id="userNameInput" class="form-control mb-2" required>
+            <label class="form-label">Mot de passe</label>
+            <input id="userPasswordInput" type="password" minlength="8" class="form-control mb-1" placeholder="8 caractères minimum" autocomplete="new-password">
+            <div class="form-text mb-2">Obligatoire à la création. Laissez vide pour conserver le mot de passe actuel ; un mot de passe fourni sera exigé à la prochaine connexion.</div>
+            <label class="form-label">Rôle</label>
+            <select id="userRoleInput" class="form-select mb-2">
+              <option value="USER">Utilisateur</option>
+              <option value="ADMIN">Administrateur</option>
+            </select>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="userActiveInput" checked>
+              <label class="form-check-label" for="userActiveInput">Compte actif</label>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
+          <button type="submit" form="userForm" class="btn btn-primary" data-busy-label="Enregistrement…">Enregistrer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button type="button" id="netBanner" class="net-banner d-none" aria-live="polite" title="Opérations en attente de synchronisation"></button>
+
+  <div class="modal fade" id="offlineModal" tabindex="-1" aria-labelledby="offlineTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="offlineTitle">Opérations en attente de synchronisation</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        </div>
+        <div class="modal-body">
+          <p id="offlineStatus" class="small text-muted"></p>
+          <div id="offlineList"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Fermer</button>
+          <button type="button" class="btn btn-primary" id="offlineSyncBtn"><i class="bi bi-arrow-repeat me-1"></i>Synchroniser maintenant</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="clientModal" tabindex="-1" aria-labelledby="clientFormTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="clientFormTitle">Ajouter un client abonné</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        </div>
+        <div class="modal-body">
+          <form id="clientForm">
+            <input id="clientId" type="hidden">
+            <label class="form-label">Nom *</label>
+            <input id="clientName" class="form-control mb-2" maxlength="120" required>
+            <label class="form-label">Téléphone *</label>
+            <input id="clientPhone" class="form-control mb-1" type="text" inputmode="numeric" pattern="[0-9]+" maxlength="40" autocomplete="off" placeholder="Chiffres uniquement" title="Chiffres uniquement" required>
+            <div class="form-text mb-2">Chiffres uniquement, sans espace ni signe.</div>
+            <label class="form-label">Adresse</label>
+            <input id="clientAddress" class="form-control" maxlength="250">
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
+          <button type="submit" form="clientForm" class="btn btn-primary" data-busy-label="Enregistrement…">Enregistrer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="clientPayModal" tabindex="-1" aria-labelledby="clientPayTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="clientPayTitle">Encaisser tout</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        </div>
+        <div class="modal-body">
+          <form id="clientPayForm">
+            <input id="clientPayId" type="hidden">
+            <p class="mb-1">Client <strong id="clientPayName"></strong></p>
+            <div class="small text-muted mb-3">
+              <strong id="clientPayCount"></strong> facture(s) non soldée(s) · Total à encaisser <strong id="clientPayTotal"></strong>
+            </div>
+            <label class="form-label">Mode de paiement *</label>
+            <select id="clientPayMode" class="form-select mb-2"></select>
+            <label class="form-label">Note (facultatif)</label>
+            <input id="clientPayNote" class="form-control" maxlength="120" placeholder="Ex. référence Mvola">
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
+          <button type="submit" form="clientPayForm" class="btn btn-success" data-busy-label="Encaissement…">Encaisser tout</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="paymentModal" tabindex="-1" aria-labelledby="paymentModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="paymentModalTitle">Encaisser un paiement</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        </div>
+        <div class="modal-body">
+          <form id="paymentForm">
+            <input id="paymentInvoiceId" type="hidden">
+            <p class="mb-1">Facture <strong id="paymentInvoiceLabel"></strong> — <span id="paymentClient"></span></p>
+            <div class="small text-muted mb-3">
+              Total <strong id="paymentTotal"></strong> · Déjà versé <strong id="paymentPaid"></strong> ·
+              Reste <strong id="paymentRemaining"></strong>
+            </div>
+            <label class="form-label">Montant encaissé (Ar) *</label>
+            <input id="paymentAmount" type="number" min="1" step="1" class="form-control mb-1" required>
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="checkbox" id="paymentAllCheck">
+              <label class="form-check-label" for="paymentAllCheck">Payer tout le reste</label>
+            </div>
+            <label class="form-label">Mode de paiement *</label>
+            <select id="paymentMode" class="form-select mb-2"></select>
+            <label class="form-label">Note (facultatif)</label>
+            <input id="paymentNote" class="form-control" maxlength="120" placeholder="Ex. référence Mvola">
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
+          <button type="submit" form="paymentForm" class="btn btn-primary" data-busy-label="Enregistrement…">Enregistrer le paiement</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Boîte de dialogue de confirmation (Oui / Non) -->
+  <div id="confirmOverlay" class="confirm-overlay d-none" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+    <div class="confirm-card">
+      <div class="d-flex align-items-start gap-3">
+        <div id="confirmIcon" class="stat-icon ic-orange"><i class="bi bi-question-lg"></i></div>
+        <div class="min-w-0">
+          <h5 id="confirmTitle" class="mb-1">Confirmation</h5>
+          <div id="confirmMessage" class="text-muted confirm-message"></div>
+        </div>
+      </div>
+      <div id="confirmExtra" class="mt-3 d-none">
+        <label class="form-label" for="confirmAdvance">Avance versée (Ar)</label>
+        <input id="confirmAdvance" type="number" min="0" step="1" inputmode="numeric" class="form-control mb-1" value="0">
+        <div id="confirmAdvanceHint" class="form-text mb-2"></div>
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="checkbox" id="confirmPayAll">
+          <label class="form-check-label" for="confirmPayAll">Tout payé (avance = total, reste à payer = 0 Ar)</label>
+        </div>
+        <div id="confirmPayModeBox" class="d-none">
+          <label class="form-label" for="confirmPayMode">Mode de paiement de l'avance</label>
+          <select id="confirmPayMode" class="form-select"></select>
+        </div>
+        <div id="confirmError" class="text-danger small mt-2 d-none" role="alert"></div>
+      </div>
+      <div class="d-flex justify-content-end gap-2 mt-3">
+        <button type="button" id="confirmNo" class="btn btn-light">Non</button>
+        <button type="button" id="confirmYes" class="btn btn-primary">Oui</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="expenseModal" tabindex="-1" aria-labelledby="expenseModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="expenseModalTitle">Enregistrer une dépense</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        </div>
+        <div class="modal-body">
+          <form id="expenseForm">
+            <label class="form-label" for="expenseAmount">Dépense (Ar) *</label>
+            <input id="expenseAmount" type="number" min="1" step="1" class="form-control mb-3" placeholder="Ex. 5000" required>
+            <label class="form-label" for="expenseReason">Motif *</label>
+            <input id="expenseReason" class="form-control mb-2" maxlength="200" placeholder="Ex. achat d'encre, transport…" required>
+            <div class="small text-muted">
+              La date et votre compte sont enregistrés automatiquement. Le montant est déduit de l'encaissé du jour.
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
+          <button type="submit" form="expenseForm" class="btn btn-primary" data-busy-label="Enregistrement…">Enregistrer la dépense</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="cancelModal" tabindex="-1" aria-labelledby="cancelModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="cancelModalTitle">Annuler la facture</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        </div>
+        <div class="modal-body">
+          <form id="cancelForm">
+            <input id="cancelInvoiceId" type="hidden">
+            <p class="mb-2">Facture <strong id="cancelInvoiceLabel"></strong> : le stock sera réintégré.</p>
+            <label class="form-label">Motif de l’annulation</label>
+            <textarea id="cancelReason" class="form-control" rows="3"></textarea>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Retour</button>
+          <button type="submit" form="cancelForm" class="btn btn-danger" data-busy-label="Annulation…">Annuler la facture</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="deliverModal" tabindex="-1" aria-labelledby="deliverModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="deliverModalTitle">Livrer la commande</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        </div>
+        <div class="modal-body">
+          <form id="deliverForm">
+            <input id="deliverInvoiceId" type="hidden">
+            <p class="mb-2">Commande <strong id="deliverInvoiceLabel"></strong></p>
+            <p class="mb-3 small text-muted">Le stock sera vérifié puis déduit, et la facture deviendra une facture définitive (validée). Le stock doit être suffisant : enregistrez d'abord l'entrée de stock si besoin.</p>
+            <div id="deliverPayGroup" class="border rounded p-2">
+              <div class="small mb-2">Reste à payer : <strong id="deliverRemaining">0 Ar</strong></div>
+              <label class="form-label">Montant encaissé à la livraison (Ar)</label>
+              <input id="deliverPayAmount" type="number" min="0" step="1" value="0" class="form-control mb-2">
+              <label class="form-label">Mode de paiement</label>
+              <select id="deliverPayMode" class="form-select"></select>
+              <div class="form-text">Laissez 0 si le reste sera payé plus tard.</div>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Retour</button>
+          <button type="submit" form="deliverForm" class="btn btn-primary" data-busy-label="Livraison…">Confirmer la livraison</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="appToast" class="toast" role="status">
+      <div class="toast-body" id="toastText"></div>
+    </div>
+  </div>
+
+  <div id="updateBanner" class="update-banner d-none" role="status">
+    <span><i class="bi bi-arrow-repeat me-1"></i>Une nouvelle version est disponible.</span>
+    <button type="button" id="updateBtn" class="btn btn-light btn-sm">Mettre à jour</button>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="logo.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="offline-store.js"></script>
+  <script src="app.js"></script>
+  <script src="pwa.js"></script>
+</body>
+</html>
